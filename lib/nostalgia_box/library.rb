@@ -1,4 +1,4 @@
-require 'yaml'
+require "yaml"
 
 module NostalgiaBox
   class Library
@@ -9,7 +9,6 @@ module NostalgiaBox
 
     # returns array of Channel objects, each with its shows and each show with its episodes
     def channels
-
     end
 
     private
@@ -22,8 +21,6 @@ module NostalgiaBox
 
     # builds show from its folder
     def build_show(show_name)
-
     end
-
   end
 end

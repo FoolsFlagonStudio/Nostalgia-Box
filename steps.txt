@@ -1,0 +1,11 @@
+The small data classes. Write episode.rb, show.rb and channel.rb, each with a short spec. An Episode holds its path and a title from File.basename, a Show holds its name and episodes, and a Channel holds its name and shows.
+Fill in build_show. Map find_episodes into Episodes and return a Show.
+Fill in channels. Loop over the config's channels, build each show and wrap them in a Channel. Then move your specs to test through channels and drop the send calls.
+bin/print_library. Print the whole tree from your real D:/ config as a sanity check.
+
+episode needs,
+def display title
+
+def display duration formatted as 22:30
+
+we need an episode parser separate to episode

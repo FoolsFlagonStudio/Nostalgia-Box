@@ -1,7 +1,7 @@
 require "nostalgia_box/library"
 
-RSpec.describe NostalgiaBox::Library do 
-  let(:library) { described_class.new("spec/fixtures/channels.yml")}
+RSpec.describe NostalgiaBox::Library do
+  let(:library) { described_class.new("spec/fixtures/channels.yml") }
 
   it "finds only video files in a show folder" do
     result = library.send(:find_episodes, "Test-Show")
