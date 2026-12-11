@@ -1,0 +1,5 @@
+media_root: "D:/Nostalgia-Box"
+channels:
+  - number: 1
+    name: "Classic Toons"
+    shows: ["Tom-and-Jerry"]

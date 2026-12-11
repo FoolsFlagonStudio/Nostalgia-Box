@@ -1,0 +1,5 @@
+media_root: "spec/fixtures/media"
+channels:
+  - number: 9999
+    name: "Test Channel"
+    shows: ["Test-Show"]
