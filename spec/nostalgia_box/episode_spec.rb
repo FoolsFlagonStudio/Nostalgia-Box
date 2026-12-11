@@ -2,7 +2,7 @@ require "nostalgia_box/episode"
 
 RSpec.describe NostalgiaBox::Episode do
   let(:episode) { described_class.new(show: "Tom-and-Jerry", season: nil, episode_number: 3, episode_title: "Test", duration: 1350, path: "fake.mp4") }
-  let(:episode_with_season) {episode.with(season:1, episode_number: 4)}
+  let(:episode_with_season) { episode.with(season: 1, episode_number: 4) }
 
   it "formats seconds as minutes and seconds (mm:ss)" do
     expect(episode.formatted_duration).to eq("22:30")
