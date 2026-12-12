@@ -3,7 +3,7 @@ require "nostalgia_box/episode"
 require "nostalgia_box/errors"
 
 RSpec.describe NostalgiaBox::EpisodeParser do
-  let(:parser) {described_class.new()}
+  let(:parser) { described_class.new }
 
   it "parses the file and builds an episode object" do
     allow(parser).to receive(:duration_for).and_return(1350)
@@ -16,7 +16,6 @@ RSpec.describe NostalgiaBox::EpisodeParser do
   end
 
   it "raises a ParserError if file cannot be read" do
-
     expect { parser.parse("media/Fake_Show/E001_Missing.mp4") }.to raise_error(NostalgiaBox::ParseError)
   end
 end
