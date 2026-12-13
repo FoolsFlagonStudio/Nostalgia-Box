@@ -5,22 +5,26 @@ require_relative "channel"
 
 module NostalgiaBox
   class Library
-    def initialize(config_path)
+    def initialize(config_path, cache:)
       @config = YAML.load_file(config_path)
       @media_root = @config["media_root"]
-      @parser = EpisodeParser.new
+      @cache = cache
+      @parser = EpisodeParser.new(cache: @cache)
     end
 
     # returns array of Channel objects, each with its shows and each show with its episodes
     def channels
       # loop over channels in @config calling build show for each, wrap shows in new Channel Obj
-      @config["channels"].map do |channel|
+      result = @config["channels"].map do |channel|
         shows = channel["shows"].map do |show|
           build_show(show)
         end
         Channel.new(number: channel["number"], name: channel["name"], shows: shows)
       end
 
+      @cache.save
+
+      result
     end
 
     private
