@@ -4,8 +4,8 @@ module NostalgiaBox
       name.tr("_", " ")
     end
 
-    def random_episode
-      episodes.sample
+    def random_episode(random: Random.new)
+      episodes.sample(random: random)
     end
   end
 end

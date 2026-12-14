@@ -4,12 +4,12 @@ require "nostalgia_box/errors"
 require "nostalgia_box/duration_cache"
 
 RSpec.describe NostalgiaBox::EpisodeParser do
-  before do 
+  before do
     allow(cache).to receive(:fetch) { |_path, &block| block.call }
   end
 
   let(:parser) { described_class.new(cache: cache) }
-  let(:cache) {instance_double(NostalgiaBox::DurationCache)}
+  let(:cache) { instance_double(NostalgiaBox::DurationCache) }
 
   it "parses the file and builds an episode object" do
     allow(parser).to receive(:duration_for).and_return(1350)

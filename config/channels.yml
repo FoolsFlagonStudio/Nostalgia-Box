@@ -1,4 +1,5 @@
 media_root: "D:/Nostalgia-Box"
+schedule_start: "2026-12-14"
 channels:
   - number: 1
     name: "Classic Toons"
