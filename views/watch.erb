@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nostalgia Box</title>
+  </head>
+  <body>
+    <video
+      id="tv"
+      controls
+      src="<%= @url %>"
+      data-elapsed="<%= @elapsed %>"
+    ></video>
+    <script>
+      const video = document.getElementById("tv");
+      const elapsed = Number(video.dataset.elapsed) || 0;
+
+      // Jump to "live" once the browser knows the video's length
+      video.addEventListener("loadedmetadata", () => {
+        video.currentTime = elapsed;
+        video.play().catch(() => {}); // autoplay may be blocked; click play
+      });
+
+      // Episode over: reload and ask the server what's on now
+      video.addEventListener("ended", () => location.reload());
+
+      // If the file fails to load, try again shortly instead of sitting on a broken player
+      video.addEventListener("error", () =>
+        setTimeout(() => location.reload(), 5000),
+      );
+    </script>
+  </body>
+</html>

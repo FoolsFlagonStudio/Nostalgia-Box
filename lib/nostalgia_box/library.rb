@@ -5,6 +5,7 @@ require_relative "channel"
 
 module NostalgiaBox
   class Library
+    attr_reader :media_root
     def initialize(config_path, cache:)
       @config = YAML.load_file(config_path)
       @media_root = @config["media_root"]
