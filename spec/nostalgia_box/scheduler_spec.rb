@@ -9,9 +9,9 @@ RSpec.describe NostalgiaBox::Scheduler do
     Time.new(2026, 12, day, hour, min, sec)
   end
 
-  def make_episode(number, minutes)
+  def make_episode(number, minutes, show: "Test_Show")
     NostalgiaBox::Episode.new(
-      show: "Test_Show", season: nil, episode_number: number,
+      show: show, season: nil, episode_number: number,
       episode_title: "Ep #{number}", duration: minutes * 60,
       path: "media/Test_Show/E00#{number}_Ep.mp4"
     )
@@ -50,6 +50,44 @@ RSpec.describe NostalgiaBox::Scheduler do
     end
   end
 
+  describe "show blocks (short episodes)" do
+    let(:toons) do
+      NostalgiaBox::Show.new(name: "Toons", episodes: (1..6).map { |n| make_episode(n, 7, show: "Toons") })
+    end
+    let(:toon_channel) { NostalgiaBox::Channel.new(number: 3, name: "Toons", shows: [toons]) }
+    let(:scheduler) { described_class.new([toon_channel], epoch: epoch) }
+    let(:entries) { scheduler.entries_for(toon_channel, from: at(10, 0), to: at(10, 30)) }
+
+    it "fills the half hour with as many shorts as fit" do
+      expect(entries.map(&:start_time)).to eq([at(10, 0), at(10, 7), at(10, 14), at(10, 21)])
+    end
+
+    it "plays the shorts back to back" do
+      entries.each_cons(2) { |a, b| expect(b.start_time).to eq(a.end_time) }
+    end
+
+    it "doesn't repeat an episode inside one block" do
+      expect(entries.map(&:episode).uniq.size).to eq(entries.size)
+    end
+
+    it "leaves the leftover minutes as dead air and starts the next block on time" do
+      next_block = scheduler.entries_for(toon_channel, from: at(10, 27), to: at(11, 0))
+      expect(next_block[0].end_time).to eq(at(10, 28))
+      expect(next_block[1].start_time).to eq(at(10, 30))
+    end
+
+    it "is still repeatable" do
+      again = described_class.new([toon_channel], epoch: epoch)
+      expect(again.entries_for(toon_channel, from: at(10, 0), to: at(10, 30))).to eq(entries)
+    end
+
+    it "plays the next short in the block when one ends" do
+      entry, elapsed = scheduler.now_playing(3, at(10, 8))
+      expect(entry.start_time).to eq(at(10, 7))
+      expect(elapsed).to eq(60)
+    end
+  end
+
   describe "#lineup" do
     it "carries an episode over from the night before" do
       first = scheduler.lineup(Date.new(2026, 12, 14))[channel2].first
@@ -76,6 +114,20 @@ RSpec.describe NostalgiaBox::Scheduler do
 
     it "returns nil for a channel that doesn't exist" do
       expect(scheduler.now_playing(99, at(10, 0))).to be_nil
+    end
+  end
+
+  describe "#up_next" do
+    it "returns the next entry to start during dead air" do
+      expect(scheduler.up_next(1, at(10, 25)).start_time).to eq(at(10, 30))
+    end
+
+    it "skips the entry that's already playing" do
+      expect(scheduler.up_next(1, at(10, 5)).start_time).to eq(at(10, 30))
+    end
+
+    it "returns nil for a channel that doesn't exist" do
+      expect(scheduler.up_next(99, at(10, 0))).to be_nil
     end
   end
 end

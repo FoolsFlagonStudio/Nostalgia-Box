@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nostalgia Box - <%= @channel.number %></title>
+    <link rel="stylesheet" href="/css/tv.css" />
+  </head>
+  <body
+    data-channel="<%= @channel.number %>"
+    data-channels="<%= Rack::Utils.escape_html(settings.channel_list_json) %>"
+  >
+    <main class="tv">
+      <section class="screen">
+        <% if @entry %>
+          <video id="tv" src="<%= @url %>" data-elapsed="<%= @elapsed %>"></video>
+          <div class="now-playing">
+            <%= Rack::Utils.escape_html(@entry.episode.show.tr("_", " ")) %>
+            &middot; <%= Rack::Utils.escape_html(@entry.episode.formatted_title) %>
+          </div>
+        <% else %>
+          <div class="dead-air" id="dead-air" data-retry-in="<%= @retry_in %>">
+            <div class="dead-air-text">Please Stand By</div>
+            <div class="dead-air-sub">Programming resumes shortly</div>
+          </div>
+        <% end %>
+
+        <div class="osd" id="osd">
+          <div class="osd-number" id="osd-number"><%= @channel.number %></div>
+          <div class="osd-name" id="osd-name"><%= Rack::Utils.escape_html(@channel.name) %></div>
+        </div>
+        <div class="click-to-start" id="click-to-start" hidden>Press any key to tune in</div>
+      </section>
+
+      <section class="guide" id="guide">
+        <%= erb :_guide, layout: false %>
+      </section>
+    </main>
+
+    <script src="/js/tv.js"></script>
+  </body>
+</html>
