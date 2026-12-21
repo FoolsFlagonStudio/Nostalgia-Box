@@ -1,0 +1,30 @@
+<div class="guide-header">
+  <div class="guide-corner"><%= clock(@guide.now) %></div>
+  <div class="guide-times">
+    <% @guide.time_labels.each_with_index do |label, i| %>
+      <div class="guide-time" style="left: <%= (i * 100.0 / @guide.time_labels.size).round(3) %>%"><%= clock(label) %></div>
+    <% end %>
+  </div>
+</div>
+<div class="guide-rows" id="guide-rows">
+  <% @guide.rows.each do |row| %>
+    <div class="guide-row<%= " is-current" if @channel && row.channel.number == @channel.number %>" data-channel="<%= row.channel.number %>">
+      <div class="guide-channel">
+        <span class="guide-channel-number"><%= row.channel.number %></span>
+        <span class="guide-channel-name"><%= Rack::Utils.escape_html(row.channel.name) %></span>
+      </div>
+      <div class="guide-timeline">
+        <% row.cells.each do |cell| %>
+          <div class="guide-cell<%= " is-now" if cell.on_now %>" style="left: <%= cell.left %>%; width: <%= cell.width %>%">
+            <div class="guide-cell-title">
+              <% if cell.starts_early %><span class="arrow">&#9664;</span><% end %>
+              <%= Rack::Utils.escape_html(cell.title) %>
+              <% if cell.runs_late %><span class="arrow">&#9654;</span><% end %>
+            </div>
+            <div class="guide-cell-subtitle"><%= Rack::Utils.escape_html(cell.subtitle) %></div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

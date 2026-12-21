@@ -160,3 +160,18 @@ Each milestone ends with something that can be run or watched.
 - Which shows go on which channels to start with?
 - Filler between episodes, like old bumpers or commercials, or episodes straight back to back?
 - Should some channels follow time-of-day blocks, such as Saturday morning cartoons, or is fully random fine for now?
+
+## Watching (milestones 6 and 7)
+
+Start the app with `bundle exec ruby app.rb` and open http://localhost:4567. The picture is on top and the guide is below it.
+
+| Key | What it does |
+| --- | --- |
+| ↑ / PageUp / + | Channel up (wraps around) |
+| ↓ / PageDown / - | Channel down |
+| 0-9 | Type a channel number. It tunes after two digits, after Enter, or after a short pause |
+| G | Show or hide the guide (remembered between channel changes) |
+
+In development, add `?at=2026-12-21T21:25` to a `/watch/<channel>` URL to see the guide and the screen at another time.
+
+Browsers block video with sound from starting on its own. If you see "Press any key to tune in", press a key once. For the kiosk later, start Chromium with `--autoplay-policy=no-user-gesture-required`.

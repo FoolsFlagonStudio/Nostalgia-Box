@@ -1,0 +1,280 @@
+/* Nostalgia Box - late-90s cable guide look */
+
+:root {
+  --navy: #0a1450;
+  --blue: #1b2f9e;
+  --cell: #2440c4;
+  --cell-edge: #6f86ff;
+  --now: #f5c400;
+  --now-text: #111;
+  --text: #f2f2f2;
+  --dim: #b8c4ff;
+  --channel-col: 9rem;
+  --row-height: 3.4rem;
+  --font: "Lucida Console", "Courier New", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  color: var(--text);
+  font-family: var(--font);
+  overflow: hidden;
+  cursor: none; /* it's a TV, nobody needs a mouse pointer */
+}
+
+.tv {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ---------- top: the picture ---------- */
+
+.screen {
+  position: relative;
+  flex: 0 0 55vh;
+  min-height: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+body.guide-hidden .screen {
+  flex-basis: 100vh;
+}
+
+video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.now-playing {
+  position: absolute;
+  left: 1rem;
+  bottom: 0.75rem;
+  padding: 0.3rem 0.6rem;
+  background: rgba(10, 20, 80, 0.8);
+  border: 2px solid var(--cell-edge);
+  font-weight: bold;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+
+body.guide-hidden .now-playing {
+  display: none;
+}
+
+.dead-air {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* SMPTE-ish colour bars */
+  background: linear-gradient(
+    to right,
+    #c0c0c0 0 14.28%,
+    #c0c000 0 28.57%,
+    #00c0c0 0 42.85%,
+    #00c000 0 57.14%,
+    #c000c0 0 71.42%,
+    #c00000 0 85.71%,
+    #0000c0 0
+  );
+}
+
+.dead-air-text,
+.dead-air-sub {
+  background: #000;
+  padding: 0.4rem 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.dead-air-text {
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+/* On-screen display: channel number in the corner, like an old TV */
+.osd {
+  position: absolute;
+  top: 1rem;
+  right: 1.5rem;
+  text-align: right;
+  color: #3cff3c;
+  text-shadow: 3px 3px 0 #000;
+  font-weight: bold;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.osd.is-visible {
+  opacity: 1;
+}
+
+.osd-number {
+  font-size: 3.5rem;
+  line-height: 1;
+}
+
+.osd-name {
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+.click-to-start {
+  position: absolute;
+  inset: auto 0 40% 0;
+  text-align: center;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 #000;
+}
+
+/* ---------- bottom: the guide ---------- */
+
+.guide {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: linear-gradient(var(--blue), var(--navy));
+  border-top: 4px solid var(--cell-edge);
+}
+
+body.guide-hidden .guide {
+  display: none;
+}
+
+.guide-header {
+  display: flex;
+  height: 2rem;
+  background: var(--navy);
+  border-bottom: 2px solid var(--cell-edge);
+  font-weight: bold;
+}
+
+.guide-corner {
+  flex: 0 0 var(--channel-col);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--now);
+  border-right: 2px solid var(--cell-edge);
+}
+
+.guide-times {
+  position: relative;
+  flex: 1;
+}
+
+.guide-time {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 0.5rem;
+  border-left: 2px solid var(--cell-edge);
+}
+
+.guide-rows {
+  flex: 1;
+  overflow: hidden; /* scrolled by tv.js, not by the user */
+}
+
+.guide-row {
+  display: flex;
+  height: var(--row-height);
+  border-bottom: 2px solid var(--navy);
+}
+
+.guide-channel {
+  flex: 0 0 var(--channel-col);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 0.6rem;
+  background: var(--navy);
+  border-right: 2px solid var(--cell-edge);
+  overflow: hidden;
+}
+
+.guide-channel-number {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: var(--now);
+}
+
+.guide-channel-name {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.guide-row.is-current .guide-channel {
+  background: var(--now);
+  color: var(--now-text);
+}
+
+.guide-row.is-current .guide-channel-number {
+  color: var(--now-text);
+}
+
+.guide-timeline {
+  position: relative;
+  flex: 1;
+}
+
+.guide-cell {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  padding: 0.25rem 0.5rem;
+  background: var(--cell);
+  border: 2px solid var(--cell-edge);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.guide-cell.is-now {
+  background: var(--now);
+  color: var(--now-text);
+  border-color: #fff3a0;
+}
+
+.guide-cell-title {
+  font-weight: bold;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.guide-cell-subtitle {
+  font-size: 0.75rem;
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.guide-cell.is-now .guide-cell-subtitle {
+  color: #333;
+}
+
+.arrow {
+  font-size: 0.7em;
+}

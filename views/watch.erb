@@ -3,32 +3,40 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Nostalgia Box</title>
+    <title>Nostalgia Box - <%= @channel.number %></title>
+    <link rel="stylesheet" href="/css/tv.css" />
   </head>
-  <body>
-    <video
-      id="tv"
-      controls
-      src="<%= @url %>"
-      data-elapsed="<%= @elapsed %>"
-    ></video>
-    <script>
-      const video = document.getElementById("tv");
-      const elapsed = Number(video.dataset.elapsed) || 0;
+  <body
+    data-channel="<%= @channel.number %>"
+    data-channels="<%= Rack::Utils.escape_html(settings.channel_list_json) %>"
+  >
+    <main class="tv">
+      <section class="screen">
+        <% if @entry %>
+          <video id="tv" src="<%= @url %>" data-elapsed="<%= @elapsed %>"></video>
+          <div class="now-playing">
+            <%= Rack::Utils.escape_html(@entry.episode.show.tr("_", " ")) %>
+            &middot; <%= Rack::Utils.escape_html(@entry.episode.formatted_title) %>
+          </div>
+        <% else %>
+          <div class="dead-air" id="dead-air" data-retry-in="<%= @retry_in %>">
+            <div class="dead-air-text">Please Stand By</div>
+            <div class="dead-air-sub">Programming resumes shortly</div>
+          </div>
+        <% end %>
 
-      // Jump to "live" once the browser knows the video's length
-      video.addEventListener("loadedmetadata", () => {
-        video.currentTime = elapsed;
-        video.play().catch(() => {}); // autoplay may be blocked; click play
-      });
+        <div class="osd" id="osd">
+          <div class="osd-number" id="osd-number"><%= @channel.number %></div>
+          <div class="osd-name" id="osd-name"><%= Rack::Utils.escape_html(@channel.name) %></div>
+        </div>
+        <div class="click-to-start" id="click-to-start" hidden>Press any key to tune in</div>
+      </section>
 
-      // Episode over: reload and ask the server what's on now
-      video.addEventListener("ended", () => location.reload());
+      <section class="guide" id="guide">
+        <%= erb :_guide, layout: false %>
+      </section>
+    </main>
 
-      // If the file fails to load, try again shortly instead of sitting on a broken player
-      video.addEventListener("error", () =>
-        setTimeout(() => location.reload(), 5000),
-      );
-    </script>
+    <script src="/js/tv.js"></script>
   </body>
 </html>
